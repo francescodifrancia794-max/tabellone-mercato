@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: tabellone-mercato
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /salute
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CODICE_INVITO
+        sync: false
+      - key: APIFOOTBALL_KEY
+        sync: false

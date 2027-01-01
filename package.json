@@ -1,0 +1,23 @@
+{
+  "name": "tabellone-mercato",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Calciomercato e notizie di calcio da fonti reali, con stato e fonte sempre dichiarati",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js",
+    "archivio": "node strumenti/genera-archivio.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@hono/node-server": "^2.2.0",
+    "fast-xml-parser": "^5.12.2",
+    "hono": "^5.0.8",
+    "pg": "^8.23.1",
+    "web-push": "^4.0.0"
+  }
+}
