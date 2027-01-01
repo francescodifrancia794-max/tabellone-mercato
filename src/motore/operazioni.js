@@ -5,6 +5,9 @@ import { nomeNuovo } from './riconosci.js';
 export const GRADO = { sfumata: 0, rumor: 1, corso: 2, avanzata: 3, ufficiale: 4 };
 export const livello = (stato, categoriaFonte) => stato === 'ufficiale' ? (['club', 'competizione'].includes(categoriaFonte) ? 'verificato' : 'confermato') : stato === 'sfumata' ? 'sfumato' : stato === 'rumor' ? 'rumor' : stato ? 'trattativa' : 'notizia';
 
+/** "A un passo dal Valencia" indica dove si va, non da dove si parte. Si applica al testo piano che precede il nome del club. */
+const A_UN_PASSO = /\b(?:ad? un (?:passo|soffio)|vicinissim[oa]) (?:dal|dalla|dallo|dall'|al|alla|allo|all')\s*$/;
+
 /** Ricava {giocatore, da, a} dal titolo. Restituisce null se il quadro non è chiaro. Funzione pura. */
 export function ricavaMossa({ titolo, tipo, stato, squadre, giocatori, squadraFonte = null, ix, nomiSquadre }) {
   const g = giocatori.length === 1 ? giocatori[0] : null;
@@ -16,8 +19,9 @@ export function ricavaMossa({ titolo, tipo, stato, squadre, giocatori, squadraFo
   const t = piano(titolo); const base = { player_id: g?.g.id ?? null, giocatore: nome, daNome: null, aNome: null };
   if (tipo === 'rinnovo') { const sq = squadraFonte ?? (ids.find((i) => attuali.includes(i)) ?? (g ? g.g.team_id : ids.length === 1 ? ids[0] : null)); return sq ? { ...base, da: sq, a: sq } : null; }
   const prima = (s) => t.slice(Math.max(0, s.i - 22), s.i);
-  const verso = squadre.filter((s) => /\b(al|alla|allo|all'|verso (il|la|l'|lo)|to|joins|for|dal .{0,12}al)\s*$/.test(prima(s)) && !/(contro|davanti|in casa|vicino|agente|ds|tecnico) (al|alla|all')\s*$/.test(prima(s)));
-  const daqui = squadre.filter((s) => /\b(dal|dalla|dallo|dall'|from|lascia (il|la|l')|saluta (il|la|l')|addio al|addio alla|addio all')\s*$/.test(prima(s))).map((s) => s.id);
+  const passo = (s) => A_UN_PASSO.test(prima(s));
+  const verso = squadre.filter((s) => passo(s) || /\b(al|alla|allo|all'|verso (il|la|l'|lo)|to|joins|for|dal .{0,12}al)\s*$/.test(prima(s)) && !/(contro|davanti|in casa|vicino|agente|ds|tecnico) (al|alla|all')\s*$/.test(prima(s)));
+  const daqui = squadre.filter((s) => !passo(s) && /\b(dal|dalla|dallo|dall'|from|lascia (il|la|l')|saluta (il|la|l')|addio al|addio alla|addio all')\s*$/.test(prima(s))).map((s) => s.id);
   if (squadraFonte) { // comunicato del club
     const fuori = t.match(/\b(?:cedut[oa]|in prestito|a titolo (?:definitivo|temporaneo)|trasferit[oa])\s+(?:(?:in prestito|a titolo (?:definitivo|temporaneo))\s+)?(alla|allo|all'|al)\s*(.+?)(?:[.,:;!–-]\s|\s(?:a titolo|in prestito|con |fino |per |e )|[.!]?$)/);
     if (fuori) { const i = fuori.index + fuori[0].lastIndexOf(fuori[2]); const dest = squadre.find((s) => s.id !== squadraFonte)?.id ?? null; return { ...base, da: squadraFonte, a: dest, aNome: dest ? null : titolo.slice(i, i + fuori[2].length).trim().slice(0, 40) }; }
@@ -88,6 +92,11 @@ export async function registra(n, mossa, fonte) {
   if (n.stato === 'rumor') await q('insert into rumors (transaction_id,news_id,source_id,data,stato) values ($1,$2,$3,$4,$5) on conflict (news_id) do nothing', [op.id, n.id, fonte.id, n.data, 'rumor']);
   if (cambiato) await q('update rumors set stato=$2 where transaction_id=$1', [op.id, attuale.stato]);
   return { op: attuale, cambiato };
+}
+
+/** "Dovbyk torna in campo ma è a un passo dal Valencia": giocatore e club nella stessa frase, e il club non è il suo. Basta a dire che si parla di mercato anche senza altre parole chiave. Se in mezzo c'è un altro club è una classifica, non una trattativa. */
+export function aUnPasso(t, giocatori, squadre) {
+  return squadre.some((s) => A_UN_PASSO.test(piano(t.slice(Math.max(0, s.i - 30), s.i))) && giocatori.some((x) => x.f <= s.i && x.g.team_id !== s.id && !/[.;:!?|]\s/.test(t.slice(x.f, s.i)) && !squadre.some((o) => o.i >= x.f && o.i < s.i)));
 }
 
 /** "Vitinha verso il Cagliari": il giocatore è seguito subito da "verso" e da un club che non è il suo. Da solo non basta (può essere una partita): chi chiama controlla che si parli di mercato. */

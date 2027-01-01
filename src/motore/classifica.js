@@ -20,7 +20,7 @@ export function formulaPrestito(t) {
   return null;
 }
 
-export function classifica({ titolo, sommario = '', url = '', categorie = [], categoriaFonte = 'testata' }) {
+export function classifica({ titolo, sommario = '', url = '', categorie = [], categoriaFonte = 'testata', indizio = false }) {
   const t = piano(titolo), s = piano(sommario), tutto = `${t} . ${s}`;
   const daClub = categoriaFonte === 'club'; const rinnovato = /\b(ha rinnovato|rinnova fino|prolunga fino|ha prolungato|signs new|signed a new)\b/.test(t);
   const sezione = /calcio-?mercato|\/mercato\/|transfer/.test(url.toLowerCase()) || categorie.some((c) => /mercato|transfer/i.test(c));
@@ -32,7 +32,7 @@ export function classifica({ titolo, sommario = '', url = '', categorie = [], ca
   const donne = /\b(women|womens|femminil\w*|wsl|nwsl)\b/.test(`${t} ${url.toLowerCase().replace(/[-_/]/g, ' ')} ${categorie.join(' ').toLowerCase()}`);
   // Formula dei comunicati: il titolo può essere fantasioso ("C'è il colpo Lucca"), l'atto sta nel testo.
   const atto = daClub && !altro && !/\b(partner\w*|sponsor\w*|abbonament\w+|women|femminil\w+)\b/.test(tutto) && /\b(comunica(no)?|rende noto|annuncia(no)?|ufficializza)\b[^.]{0,140}\b(acquisizione|acquisito|acquistato|cessione|ceduto|prolungato|prolungamento|rinnovato|rinnovo|risoluzione|titolo (temporaneo|definitivo))\b/.test(s);
-  const mercato = !infortunio && !donne && (daClub ? atto || T.club.test(t) && !altro && !/\b(partner|sponsor|store|campagna|abbonat\w+|stadio|progett\w+)\b/.test(t) : (sezione || MERCATO.test(t) || (MERCATO.test(s) && (T.corso.test(t) || T.avanzata.test(t)))) && !(altro && !sezione));
+  const mercato = !infortunio && !donne && (daClub ? atto || T.club.test(t) && !altro && !/\b(partner|sponsor|store|campagna|abbonat\w+|stadio|progett\w+)\b/.test(t) : (sezione || indizio || MERCATO.test(t) || (MERCATO.test(s) && (T.corso.test(t) || T.avanzata.test(t)))) && !(altro && !sezione));
   const categoria = mister ? 'allenatori' : mercato ? 'mercato' : infortunio ? 'infortuni' : 'calcio';
   if (!mercato) return { mercato: false, stato: null, tipo: null, formula: null, categoria };
 

@@ -5,7 +5,7 @@ import { classifica } from '../src/motore/classifica.js';
 import { leggiFeed } from '../src/motore/feed.js';
 import { leggiData, pulisci, accorcia, parole, somiglianza } from '../src/motore/testo.js';
 import { creaIndice, trovaSquadre, trovaGiocatori, nomeNuovo } from '../src/motore/riconosci.js';
-import { ricavaMossa, costoDa, contrattoDa, versoClub } from '../src/motore/operazioni.js';
+import { ricavaMossa, costoDa, contrattoDa, versoClub, aUnPasso } from '../src/motore/operazioni.js';
 import { tipoAvviso } from '../src/motore/notifiche.js';
 import { urlPulito } from '../src/motore/raccolta.js';
 import { SQUADRE } from '../dati/squadre.js';
@@ -66,4 +66,13 @@ test('indirizzo del database accettato anche se incollato con il comando psql', 
   const u = 'postgresql://u:p@ep-x.eu-central-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require';
   for (const v of [u, ` ${u}\n`, `psql '${u}'`, `"${u}"`]) assert.equal(pulisciIndirizzo(v), u);
   assert.equal(pulisciIndirizzo('password'), ''); assert.equal(pulisciIndirizzo(undefined), '');
+});
+
+test('"a un passo dal Valencia" è una trattativa verso il Valencia; una classifica o un record no', () => {
+  const ixP = creaIndice(SQUADRE, [g('do', 'Artem Dovbyk', 'bologna', 'roma'), g('fe', 'Lewis Ferguson', 'bologna'), g('la', 'Lautaro Martínez', 'inter'), g('ke', 'Moise Kean', 'fiorentina')]);
+  const leggi = (t) => { const sq = trovaSquadre(t, ixP), gi = trovaGiocatori(t, ixP, sq.map((x) => x.id), []); const c = classifica({ titolo: t, indizio: aUnPasso(t, gi, sq) }); return { c, m: c.stato && gi.length === 1 ? ricavaMossa({ titolo: t, ...c, squadre: sq, giocatori: gi, ix: ixP }) : null }; };
+  const d = leggi('Dovbyk torna in campo ma è a un passo dal Valencia'); assert.equal(d.c.stato, 'avanzata'); assert.equal(d.m.a, 'valencia'); assert.equal(d.m.da, 'bologna');
+  const k = leggi('Fiorentina, Kean vicinissimo al Napoli'); assert.equal(k.c.stato, 'avanzata'); assert.equal(k.m.a, 'napoli'); assert.equal(k.m.da, 'fiorentina');
+  for (const t of ['Lautaro trascina l’Inter a un passo dal Napoli', 'Lautaro a un passo dal record', 'Napoli a un passo dal Milan in classifica', 'Ferguson torna a disposizione. Bologna a un passo dal Como', 'Lautaro a un passo dal gol contro il Milan']) assert.equal(leggi(t).c.stato, null, t);
+  assert.notEqual(leggi('Fiorentina, Kean non è a un passo dal Napoli').c.stato, 'avanzata'); assert.notEqual(leggi('Fiorentina, Kean a un passo dal Napoli?').c.stato, 'avanzata');
 });

@@ -3,7 +3,7 @@ import { leggiFeed, scarica } from './feed.js';
 import { classifica } from './classifica.js';
 import { creaIndice, trovaSquadre, trovaGiocatori } from './riconosci.js';
 import { parole, somiglianza, piano } from './testo.js';
-import { ricavaMossa, registra, livello, versoClub } from './operazioni.js';
+import { ricavaMossa, registra, livello, versoClub, aUnPasso } from './operazioni.js';
 import { avvisa } from './notifiche.js';
 
 let indice = null, inCorso = null;
@@ -35,7 +35,7 @@ export async function elabora(fonte, voci, { adesso = Date.now(), notifica = tru
     const secSq = v.sommario ? [...new Set(trovaSquadre(v.sommario, ix).map((s) => s.id))].filter((i) => !ids.includes(i)) : [];
     const giocatori = trovaGiocatori(v.titolo, ix, ids, secSq);
     if (fonte.solo_calcio === false && !squadre.length && !giocatori.length) continue; // canale generalista: solo ciò che è chiaramente calcio
-    const c = classifica({ ...v, url, categoriaFonte: fonte.categoria });
+    const c = classifica({ ...v, url, categoriaFonte: fonte.categoria, indizio: aUnPasso(v.titolo, giocatori, squadre) });
     if (!c.stato && c.mercato && giocatori.length === 1 && versoClub(v.titolo, giocatori, squadre) && /\b(prestito|riscatto|cessione|titolo definitivo|milioni)\b/i.test(v.titolo)) Object.assign(c, { stato: 'corso', tipo: c.tipo ?? (/prestito/i.test(v.titolo) ? 'prestito' : 'acquisto') });
     if (['corso', 'rumor'].includes(c.stato) && !giocatori.length && !squadre.length) Object.assign(c, { stato: null, tipo: null, formula: null }); // una voce senza protagonisti non è una voce
     // Dai canali video ufficiali si tengono mercato, conferenze e comunicati: non highlights e clip promozionali.
@@ -57,7 +57,7 @@ export async function elabora(fonte, voci, { adesso = Date.now(), notifica = tru
     else if (giocatori.length <= 1) { const m = ricavaMossa({ titolo: v.titolo, ...c, squadre, giocatori, squadraFonte: fonte.categoria === 'club' ? fonte.team_id : null, ix }); if (m) mosse.push([n, m]); }
     else for (const frase of v.titolo.split(/(?<=[.;:!?|])\s+|,\s+/)) { // titolo con più giocatori: ogni frase deve reggersi da sola
       const sq = trovaSquadre(frase, ix), g = trovaGiocatori(frase, ix, ids, secSq).slice(0, 3); if (g.length !== 1) continue;
-      const cf = classifica({ ...v, titolo: frase, sommario: '', url, categoriaFonte: fonte.categoria }); if (!cf.stato && c.mercato && versoClub(frase, g, sq)) Object.assign(cf, { stato: 'corso', tipo: 'acquisto' }); if (!cf.stato) continue;
+      const cf = classifica({ ...v, titolo: frase, sommario: '', url, categoriaFonte: fonte.categoria, indizio: aUnPasso(frase, g, sq) }); if (!cf.stato && c.mercato && versoClub(frase, g, sq)) Object.assign(cf, { stato: 'corso', tipo: 'acquisto' }); if (!cf.stato) continue;
       const m = ricavaMossa({ titolo: frase, ...cf, squadre: sq, giocatori: g, squadraFonte: fonte.categoria === 'club' ? fonte.team_id : null, ix }); if (m) mosse.push([{ ...n, ...cf }, m]);
     }
     for (const [nn, m] of mosse) {

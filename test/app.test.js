@@ -100,3 +100,10 @@ test('il service worker porta l’impronta dell’interfaccia e conserva solo fi
   const R = B.replace('/api', ''), sw = await (await fetch(R + '/sw.js')).text(); assert.match(sw, /tabellone-[0-9a-f]{12}'/); assert.doesNotMatch(sw, /__VERSIONE__/);
   for (const f of sw.match(/const FILE = \[(.*?)\]/)[1].split(',').map((x) => x.trim().slice(1, -1))) assert.equal((await fetch(R + f)).status, 200, f);
 });
+
+test('"a un passo dal" un club, senza altre parole di mercato: chi segue la squadra riceve l’avviso, una volta sola', async () => {
+  const sky = fonti['sky-mercato'], avvisi = () => q(`select n.titolo,n.tipo from notifications n join users u on u.id=n.user_id where u.email='capo@prova.it' and n.titolo like '%alhano%'`);
+  assert.equal((await capo('/preferiti/team/inter', 'PUT')).st, 200); assert.equal((await avvisi()).length, 0);
+  const t = { url: 'https://esempio.it/serie-a/calhanoglu-passo' }; await elabora(sky, [v('Inter, Calhanoglu si allena ma è a un passo dal Chelsea', 6, t)]); const a = await avvisi(); assert.equal(a.length, 1); assert.equal(a[0].tipo, 'bomba');
+  await elabora(sky, [v('Calhanoglu, conferme: a un passo dal Chelsea', 3, { url: t.url + '-2' })]); assert.equal((await avvisi()).length, 1);
+});
