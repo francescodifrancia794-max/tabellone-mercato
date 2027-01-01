@@ -16,5 +16,3 @@ services:
         sync: false
       - key: CODICE_INVITO
         sync: false
-      - key: APIFOOTBALL_KEY
-        sync: false

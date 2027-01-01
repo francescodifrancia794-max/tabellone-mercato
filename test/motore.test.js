@@ -1,3 +1,4 @@
+import { pulisciIndirizzo } from '../src/db.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { classifica } from '../src/motore/classifica.js';
@@ -59,4 +60,10 @@ test('errori trovati sulle notizie vere', () => {
   assert.deepEqual(tr('Vitinha al Cagliari: la trattativa con De Rossi e quella sfida con il Genoa'), ['b']); assert.deepEqual(tr('Toro, piace Cimignani: contatti per il Cacciamani del Lugano'), []); assert.deepEqual(tr('Torino, piace Cimignani: contatti per il Cacciamani del Lugano'), []); assert.deepEqual(tr('Torino, contatti per Cacciamani'), ['d']);
   assert.deepEqual(tr('Vitinha verso il Cagliari'), []); assert.deepEqual(tr('Vitinha verso il Cagliari', ['genoa', 'udinese']), ['b']); assert.deepEqual(tr('Vitinha verso il Cagliari', ['genoa', 'psg']), []);
   const vc = (t, i) => versoClub(t, trovaGiocatori(t, i, trovaSquadre(t, i).map((x) => x.id), ['genoa']), trovaSquadre(t, i)); assert.equal(vc('Vitinha verso il Cagliari: prestito', ix2), true); assert.equal(vc('Genoa verso il Cagliari: le scelte', ix2), false); assert.equal(vc('Lucca verso il Napoli', ix), false);
+});
+
+test('indirizzo del database accettato anche se incollato con il comando psql', () => {
+  const u = 'postgresql://u:p@ep-x.eu-central-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require';
+  for (const v of [u, ` ${u}\n`, `psql '${u}'`, `"${u}"`]) assert.equal(pulisciIndirizzo(v), u);
+  assert.equal(pulisciIndirizzo('password'), ''); assert.equal(pulisciIndirizzo(undefined), '');
 });

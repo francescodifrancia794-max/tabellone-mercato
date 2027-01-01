@@ -6,6 +6,11 @@ import { sincronizza } from './motore/apifootball.js';
 import { creaAdmin } from './utenti.js';
 import { creaApp } from './app.js';
 
+// Online (Render) senza database si perderebbero i dati a ogni riavvio, e senza codice invito potrebbe iscriversi chiunque: meglio non partire.
+if (process.env.RENDER) {
+  const manca = [!conServer && 'DATABASE_URL (deve iniziare con postgresql://)', !process.env.CODICE_INVITO?.trim() && 'CODICE_INVITO'].filter(Boolean);
+  if (manca.length) { console.error(`Non parto: manca o non è valido ${manca.join(' e ')}. Aggiungilo su Render, sezione Environment.`); process.exit(1); }
+}
 await apriDb(); await seminaBase(); await seminaArchivio(); const admin = await creaAdmin();
 const { app } = await creaApp(); const porta = +(process.env.PORT ?? 4020);
 const server = serve({ fetch: app.fetch, port: porta, hostname: process.env.HOST ?? '0.0.0.0' }, () => {

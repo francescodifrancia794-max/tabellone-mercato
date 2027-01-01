@@ -31,7 +31,7 @@ export async function avvisa(op, n, fonte) {
   }
 }
 export async function spedisci(userId, dati) {
-  const k = await chiaviPush(); const opz = { vapidDetails: { subject: process.env.PUBLIC_URL || 'https://example.com', ...k }, TTL: 6 * 3600, timeout: 10_000 };
+  const k = await chiaviPush(); const opz = { vapidDetails: { subject: process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || 'https://example.com', ...k }, TTL: 6 * 3600, timeout: 10_000 };
   let inviate = 0, errore = null;
   for (const s of await q('select * from push_subscriptions where user_id=$1', [userId])) {
     try { await webpush.sendNotification(s.dati, JSON.stringify(dati), opz); inviate++; }
