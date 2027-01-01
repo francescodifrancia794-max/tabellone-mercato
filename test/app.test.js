@@ -90,3 +90,8 @@ test('su Render il blocco dei tentativi vale per il singolo telefono, non per tu
     assert.deepEqual([a[9], a[10]], [401, 429]); assert.equal(await prova('203.0.113.8', 0), 401);
   } finally { delete process.env.RENDER; }
 });
+
+test('il distintivo delle notifiche è una sagoma trasparente servita come immagine', async () => {
+  const r = await fetch(B.replace('/api', '/distintivo.png')); assert.equal(r.status, 200); assert.equal(r.headers.get('content-type'), 'image/png');
+  const b = Buffer.from(await r.arrayBuffer()); assert.equal(b[25], 6, 'serve un PNG con trasparenza'); assert.match(await (await fetch(B.replace('/api', '/sw.js'))).text(), /badge: '\/distintivo\.png'/);
+});
