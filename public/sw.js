@@ -1,5 +1,5 @@
 // Conserva solo l'interfaccia. Le notizie arrivano sempre dalla rete: mai una notizia vecchia spacciata per nuova.
-const CACHE = 'tabellone-3';
+const CACHE = 'tabellone-4';
 const FILE = ['/', '/stile.css', '/app.js', '/base.js', '/viste.js', '/conto.js', '/fanta.js', '/admin.js', '/tendine.js', '/archivo.woff2', '/archivo-ext.woff2', '/icona.svg', '/icona-192.png', '/app.webmanifest'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim())));

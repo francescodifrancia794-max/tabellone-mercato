@@ -117,3 +117,5 @@ details.squadra { margin: 0 0 8px; } .squadra > summary { min-height: 58px; gap:
 .partenza { background: var(--piano); border-radius: 14px; padding: 14px; display: grid; gap: 14px; }
 .installa { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; background: var(--piano); border-radius: 14px; padding: 14px; margin: 16px 0; } .installa p { color: var(--quieto); font-size: .9rem; } .installa .fila { grid-column: 1 / -1; } .installa .fila:not(:has(button:not([hidden]))) { display: none; }
 @media (min-width: 960px) { .lista-fanta { grid-template-columns: 1fr 1fr; align-items: start; } .conto-fanta { bottom: 18px; } }
+.spento, .acceso { position: relative; padding-left: 22px; max-width: 65ch; } .spento a { text-decoration: underline; text-underline-offset: 3px; }
+.spento::before, .acceso::before { content: ''; position: absolute; left: 0; top: .38em; width: 11px; height: 11px; border-radius: 50%; background: var(--verde); } .spento::before { background: var(--giallo); }
