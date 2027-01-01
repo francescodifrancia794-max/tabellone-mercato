@@ -16,8 +16,13 @@
 <link rel="apple-touch-icon" href="/icona-192.png">
 <link rel="preload" href="/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/stile.css">
+<noscript><style>#sipario{display:none}</style></noscript>
 </head>
-<body>
+<body class="avvio">
+<div id="sipario" role="status" aria-label="Apertura in corso">
+  <div class="meta-su"><div class="tessere" aria-hidden="true"><i data-l="T" style="--n:0"></i><i data-l="A" style="--n:1"></i><i data-l="B" style="--n:2"></i><i data-l="E" style="--n:3"></i><i data-l="L" style="--n:4"></i><i data-l="L" style="--n:5"></i><i data-l="O" style="--n:6"></i><i data-l="N" style="--n:7"></i><i data-l="E" style="--n:8"></i></div></div>
+  <div class="meta-giu"><div class="tessere" aria-hidden="true"><i data-l="T" style="--n:0"></i><i data-l="A" style="--n:1"></i><i data-l="B" style="--n:2"></i><i data-l="E" style="--n:3"></i><i data-l="L" style="--n:4"></i><i data-l="L" style="--n:5"></i><i data-l="O" style="--n:6"></i><i data-l="N" style="--n:7"></i><i data-l="E" style="--n:8"></i></div><b aria-hidden="true">mercato</b><p id="sipario-testo"></p></div>
+</div>
 <a class="salta" href="#vista">Vai al contenuto</a>
 <header class="testa">
   <a class="marchio" href="/" aria-label="Tabellone Mercato, pagina iniziale"><span>Tabellone</span><small>mercato</small></a>
@@ -29,6 +34,7 @@
 <nav class="barra" aria-label="Sezioni"></nav>
 <div id="avviso" role="status" aria-live="polite"></div>
 <noscript><p class="vuoto">Per usare l'app serve JavaScript attivo nel browser.</p></noscript>
+<script type="module" src="/sipario.js"></script>
 <script type="module" src="/app.js"></script>
 </body>
 </html>

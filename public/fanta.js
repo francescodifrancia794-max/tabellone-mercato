@@ -13,7 +13,7 @@ function sfoglia(squadre, riga) {
     const tra = (t) => t.giocatori.filter((p) => !ruolo || p.ruolo === ruolo);
     if (testo.length >= 2) { const l = squadre.flatMap((t) => tra(t).filter((p) => piano(p.nome).includes(testo)).map((p) => [p, t])); corpo.replaceChildren(l.length ? h('div', { class: 'elenco' }, l.slice(0, 40).map(([p, t]) => riga(p, t, true))) : vuoto('Nessun giocatore trovato', 'Prova con il solo cognome.')); return; }
     corpo.replaceChildren(...squadre.map((t) => { const l = tra(t); if (!l.length) return ''; const dentro = h('div', { class: 'rosa' }); const riempi = () => { if (!dentro.firstChild) dentro.append(...gruppi(l, t).flat(3).filter(Boolean)); };
-      return h('details', { class: 'filtri squadra' }, h('summary', { onclick: riempi }, maglia(t), h('span', {}, t.nome), h('small', {}, `${l.length}`, h('span', { class: 'solo-voce' }, ' giocatori'))), dentro); }));
+      return h('details', { class: 'filtri squadra' }, h('summary', { onpointerdown: riempi, onclick: riempi }, maglia(t), h('span', {}, t.nome), h('small', {}, `${l.length}`, h('span', { class: 'solo-voce' }, ' giocatori'))), dentro); }));
   };
   const campo = h('input', { type: 'search', autocomplete: 'off', enterkeyhint: 'search', 'aria-label': 'Cerca un giocatore', placeholder: 'Cerca un giocatore', oninput(e) { testo = piano(e.target.value.trim()); disegna(); } });
   const gettoni = h('div', { class: 'corsia gettoni' }, [['', 'Tutti'], ...RUOLI.slice(0, 4)].map(([r, n]) => h('button', { type: 'button', class: 'gettone', 'aria-pressed': r === '', onclick(e) { ruolo = r; for (const b of gettoni.children) b.setAttribute('aria-pressed', b === e.currentTarget); disegna(); } }, n)));

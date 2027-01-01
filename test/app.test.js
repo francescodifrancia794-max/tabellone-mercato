@@ -95,3 +95,8 @@ test('il distintivo delle notifiche è una sagoma trasparente servita come immag
   const r = await fetch(B.replace('/api', '/distintivo.png')); assert.equal(r.status, 200); assert.equal(r.headers.get('content-type'), 'image/png');
   const b = Buffer.from(await r.arrayBuffer()); assert.equal(b[25], 6, 'serve un PNG con trasparenza'); assert.match(await (await fetch(B.replace('/api', '/sw.js'))).text(), /badge: '\/distintivo\.png'/);
 });
+
+test('il service worker porta l’impronta dell’interfaccia e conserva solo file che esistono', async () => {
+  const R = B.replace('/api', ''), sw = await (await fetch(R + '/sw.js')).text(); assert.match(sw, /tabellone-[0-9a-f]{12}'/); assert.doesNotMatch(sw, /__VERSIONE__/);
+  for (const f of sw.match(/const FILE = \[(.*?)\]/)[1].split(',').map((x) => x.trim().slice(1, -1))) assert.equal((await fetch(R + f)).status, 200, f);
+});

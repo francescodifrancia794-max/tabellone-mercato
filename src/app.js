@@ -20,6 +20,8 @@ const testo = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 export async function creaApp() {
   const app = new Hono(); const privata = !!process.env.CODICE_INVITO; const statici = new Map(); const base = new URL('../public/', import.meta.url);
   for (const f of await readdir(base)) { const b = await readFile(new URL(f, base)); statici.set('/' + f, { b, tipo: TIPI[f.split('.').pop()] ?? 'application/octet-stream', tag: `"${createHash('sha1').update(b).digest('base64url').slice(0, 20)}"` }); }
+  // Il service worker porta l'impronta di tutta l'interfaccia: a ogni pubblicazione i telefoni se ne accorgono da soli.
+  { const sw = statici.get('/sw.js'), v = createHash('sha1').update([...statici].map(([n, f]) => n + f.tag).sort().join()).digest('hex').slice(0, 12); sw.b = Buffer.from(sw.b.toString().replace('__VERSIONE__', v)); sw.tag = `"${v}"`; }
   const accessi = U.limitatore(10, 15 * 60000), nuovi = U.limitatore(8, 3600000), veloci = U.limitatore(400, 60000);
   // Su Render davanti all'app c'è Cloudflare: l'ultimo indirizzo di x-forwarded-for è il suo, quello del telefono sta in cf-connecting-ip (Cloudflare lo riscrive sempre, quindi non si può falsificare).
   const chi = (c) => (process.env.RENDER && c.req.header('cf-connecting-ip')?.trim()) || c.req.header('x-forwarded-for')?.split(',').at(-1)?.trim() || c.env?.incoming?.socket?.remoteAddress || 'locale';
