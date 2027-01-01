@@ -3,7 +3,7 @@ services:
     name: tabellone-mercato
     runtime: node
     plan: free
-    region: frankfurt
+    region: virginia
     buildCommand: npm ci --omit=dev
     startCommand: npm start
     healthCheckPath: /salute
