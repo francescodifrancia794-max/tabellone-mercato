@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { classifica } from '../src/motore/classifica.js';
 import { leggiFeed } from '../src/motore/feed.js';
 import { leggiData, pulisci, accorcia, parole, somiglianza } from '../src/motore/testo.js';
-import { creaIndice, trovaSquadre, trovaGiocatori, nomeNuovo } from '../src/motore/riconosci.js';
+import { creaIndice, trovaSquadre, trovaGiocatori, nomeNuovo, nomiCitati } from '../src/motore/riconosci.js';
 import { ricavaMossa, costoDa, contrattoDa, versoClub, aUnPasso } from '../src/motore/operazioni.js';
 import { tipoAvviso } from '../src/motore/notifiche.js';
 import { urlPulito } from '../src/motore/raccolta.js';
@@ -75,4 +75,9 @@ test('"a un passo dal Valencia" è una trattativa verso il Valencia; una classif
   const k = leggi('Fiorentina, Kean vicinissimo al Napoli'); assert.equal(k.c.stato, 'avanzata'); assert.equal(k.m.a, 'napoli'); assert.equal(k.m.da, 'fiorentina');
   for (const t of ['Lautaro trascina l’Inter a un passo dal Napoli', 'Lautaro a un passo dal record', 'Napoli a un passo dal Milan in classifica', 'Ferguson torna a disposizione. Bologna a un passo dal Como', 'Lautaro a un passo dal gol contro il Milan']) assert.equal(leggi(t).c.stato, null, t);
   assert.notEqual(leggi('Fiorentina, Kean non è a un passo dal Napoli').c.stato, 'avanzata'); assert.notEqual(leggi('Fiorentina, Kean a un passo dal Napoli?').c.stato, 'avanzata');
+});
+
+test('nomi citati: servono a non ripetere un avviso, senza club e luoghi', () => {
+  const n = (t) => [...nomiCitati(t, trovaSquadre(t, ix))].join(); assert.equal(n('Parma scatenato, dopo Zwarts arriva anche Zanotti. Accordo col Lugano per 3 milioni più bonus'), 'zwarts,zanotti');
+  assert.equal(n('Parma, colpo in attacco: in arrivo Joel Zwarts dal CSKA Sofia'), 'joel,zwarts'); assert.equal(n('André in Italia: visite mediche a Roma e poi la firma con il Napoli'), 'andre'); assert.equal(n("Calcio: il Napoli ufficializza l'acquisto di André"), 'andre');
 });

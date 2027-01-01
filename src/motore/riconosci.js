@@ -85,7 +85,19 @@ export function trovaGiocatori(testo, ix, idSquadre = [], contesto = []) {
   return [...scelti.values()].sort((a, b) => a.i - b.i);
 }
 
-const MAI_NOMI = new Set('ufficiale calciomercato mercato serie premier league liga bundesliga champions europa conference supercoppa coppa italia italy gennaio video foto live news colpo addio rinnovo prestito visite accordo fatta clamoroso retroscena esclusiva ultim ultime tutto ecco caso oggi domani ieri notte bomba inghilterra spagna francia germania arabia turchia il la lo le gli i un una non dopo prima per da in su con chi cosa come quando ora poi dal del al nuovo nuova presidente mister tecnico allenatore attaccante difensore portiere centrocampista talento breaking here we go official done deal excl exclusive sirene re big doppio tris'.split(' '));
+const MAI_NOMI = new Set('ufficiale calciomercato mercato serie premier league liga bundesliga champions europa conference supercoppa coppa italia italy gennaio video foto live news colpo addio rinnovo prestito visite accordo fatta clamoroso retroscena esclusiva ultim ultime tutto ecco caso oggi domani ieri notte bomba inghilterra spagna francia germania arabia turchia il la lo le gli i un una non dopo prima per da in su con chi cosa come quando ora poi dal del al nuovo nuova presidente mister tecnico allenatore attaccante difensore portiere centrocampista talento breaking here we go official done deal excl exclusive sirene re big doppio tris calcio'.split(' '));
+/** Possibili cognomi citati in un titolo, in forma piana. Serve solo a non avvisare due volte dello stesso affare: mai a dire chi si muove. */
+export function nomiCitati(titolo, squadre = []) {
+  const out = new Set();
+  for (const m of titolo.matchAll(/[\p{L}][\p{L}-]*/gu)) {
+    const p = piano(m[0]), prima = titolo.slice(0, m.index);
+    if (!/^\p{Lu}/u.test(m[0]) || p.length < 4 || MAI_NOMI.has(p) || squadre.some((s) => m.index >= s.i && m.index < s.f)) continue;
+    if (/(^|[^\p{L}])(?:(?:[Dd]al|[Dd]alla|[Cc]ol|[Cc]on il|[Aa]l|[Aa]lla|[Dd]el|[Dd]ella|[Ii]n|[Aa]|[Nn]el|[Nn]ella)\s+|(?:[Dd]all|[Aa]ll|[Dd]ell|[Nn]ell)['’])(?:\p{Lu}\p{L}*\s+)?$/u.test(prima)) continue; // "dal CSKA Sofia", "col Lugano", "in Italia": luoghi e club
+    out.add(p);
+  }
+  return out;
+}
+
 /** Nome di un giocatore che non è ancora in archivio ("André al Napoli"): solo in costruzioni senza equivoci. */
 export function nomeNuovo(titolo, ix) {
   const N = "((?:\\p{Lu}[\\p{L}'’.-]+)(?:\\s+(?:(?:de|da|di|van|der|el|al|dos)\\s+)?\\p{Lu}[\\p{L}'’-]+){0,2})";

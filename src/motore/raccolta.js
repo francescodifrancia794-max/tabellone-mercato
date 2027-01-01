@@ -4,7 +4,7 @@ import { classifica } from './classifica.js';
 import { creaIndice, trovaSquadre, trovaGiocatori } from './riconosci.js';
 import { parole, somiglianza, piano } from './testo.js';
 import { ricavaMossa, registra, livello, versoClub, aUnPasso } from './operazioni.js';
-import { avvisa } from './notifiche.js';
+import { avvisa, avvisaNotizia } from './notifiche.js';
 
 let indice = null, inCorso = null;
 export const azzeraIndice = () => { indice = null; };
@@ -60,6 +60,7 @@ export async function elabora(fonte, voci, { adesso = Date.now(), notifica = tru
       const cf = classifica({ ...v, titolo: frase, sommario: '', url, categoriaFonte: fonte.categoria, indizio: aUnPasso(frase, g, sq) }); if (!cf.stato && c.mercato && versoClub(frase, g, sq)) Object.assign(cf, { stato: 'corso', tipo: 'acquisto' }); if (!cf.stato) continue;
       const m = ricavaMossa({ titolo: frase, ...cf, squadre: sq, giocatori: g, squadraFonte: fonte.categoria === 'club' ? fonte.team_id : null, ix }); if (m) mosse.push([{ ...n, ...cf }, m]);
     }
+    if (!mosse.length && notifica && adesso - +v.data < 6 * 36e5) await avvisaNotizia(n, { squadre, giocatori: giocatori.map((g) => g.g.id), principali: ix.principali }, fonte).catch((e) => console.error('Notifiche:', e.message));
     for (const [nn, m] of mosse) {
       const r = await registra(nn, m, fonte);
       if (r.cambiato && notifica && adesso - +v.data < 6 * 36e5) await avvisa(r.op, nn, fonte).catch((e) => console.error('Notifiche:', e.message));

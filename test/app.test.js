@@ -107,3 +107,16 @@ test('"a un passo dal" un club, senza altre parole di mercato: chi segue la squa
   const t = { url: 'https://esempio.it/serie-a/calhanoglu-passo' }; await elabora(sky, [v('Inter, Calhanoglu si allena ma è a un passo dal Chelsea', 6, t)]); const a = await avvisi(); assert.equal(a.length, 1); assert.equal(a[0].tipo, 'bomba');
   await elabora(sky, [v('Calhanoglu, conferme: a un passo dal Chelsea', 3, { url: t.url + '-2' })]); assert.equal((await avvisi()).length, 1);
 });
+
+test('affare avanzato con il giocatore non chiaro: avviso con il titolo, una volta sola, senza attribuire nomi', async () => {
+  const sky = fonti['sky-mercato'], cds = fonti['corsport-mercato'], utente = `(select id from users where email='capo@prova.it')`; const avvisi = () => q(`select tipo,titolo,testo,url from notifications where user_id=${utente} and url like '/news/%' order by id`);
+  const op = async () => (await uno('select count(*)::int as n from transactions where sessione is null')).n; const prima = await op();
+  await elabora(sky, [v('Parma scatenato, dopo Zwarts arriva anche Zanotti. Accordo col Lugano', 9)]); assert.equal((await avvisi()).length, 0, 'squadra non seguita');
+  assert.equal((await capo('/preferiti/team/parma', 'PUT')).st, 200);
+  await elabora(sky, [v('Parma, colpo in attacco: in arrivo Joel Zwarts dal CSKA Sofia', 8)]); let a = await avvisi(); assert.equal(a.length, 1); assert.equal(a[0].tipo, 'bomba'); assert.match(a[0].titolo, /Parma$/); assert.match(a[0].testo, /^Parma, colpo in attacco/);
+  await elabora(cds, [v('Parma scatenato, dopo Zwarts arriva anche Zanotti. Accordo col Lugano per 3 milioni', 7)]); assert.equal((await avvisi()).length, 2, 'Zanotti è una novità');
+  await elabora(cds, [v('Visite mediche per Zanotti, il Parma aspetta la firma', 6)]); await elabora(sky, [v('Zwarts in Italia: visite mediche per il Parma', 5)]); assert.equal((await avvisi()).length, 2, 'già detto');
+  await elabora(sky, [v('Parma, interessa Rossini: primi contatti', 4)]); assert.equal((await avvisi()).length, 2, 'le voci senza un nome certo non avvisano');
+  await elabora(sky, [v('Parma, visite mediche per Verdini', 60 * 8)]); assert.equal((await avvisi()).length, 2, 'notizie vecchie: nessun avviso');
+  assert.equal(await op(), prima, 'nessuna scheda inventata'); assert.equal((await capo('/news/' + a[0].url.split('/').pop())).st, 200);
+});
