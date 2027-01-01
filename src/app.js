@@ -21,7 +21,8 @@ export async function creaApp() {
   const app = new Hono(); const privata = !!process.env.CODICE_INVITO; const statici = new Map(); const base = new URL('../public/', import.meta.url);
   for (const f of await readdir(base)) { const b = await readFile(new URL(f, base)); statici.set('/' + f, { b, tipo: TIPI[f.split('.').pop()] ?? 'application/octet-stream', tag: `"${createHash('sha1').update(b).digest('base64url').slice(0, 20)}"` }); }
   const accessi = U.limitatore(10, 15 * 60000), nuovi = U.limitatore(8, 3600000), veloci = U.limitatore(400, 60000);
-  const chi = (c) => c.req.header('x-forwarded-for')?.split(',').at(-1)?.trim() || c.env?.incoming?.socket?.remoteAddress || 'locale';
+  // Su Render davanti all'app c'è Cloudflare: l'ultimo indirizzo di x-forwarded-for è il suo, quello del telefono sta in cf-connecting-ip (Cloudflare lo riscrive sempre, quindi non si può falsificare).
+  const chi = (c) => (process.env.RENDER && c.req.header('cf-connecting-ip')?.trim()) || c.req.header('x-forwarded-for')?.split(',').at(-1)?.trim() || c.env?.incoming?.socket?.remoteAddress || 'locale';
 
   app.use(compress());
   app.use(async (c, next) => {

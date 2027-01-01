@@ -81,3 +81,12 @@ test('stemmi e foto da API-Football (risposta simulata del servizio)', async () 
   assert.equal(await sincronizza(), null); process.env.APIFOOTBALL_KEY = 'finta'; let n = 0; const chiedi = async (u) => { n++; const e = new URL(u); const response = e.pathname === '/teams' ? [{ team: { id: 505, name: e.searchParams.get('search'), country: 'Italy', national: false, logo: 'https://media.api-sports.io/football/teams/505.png' } }] : [{ players: [{ id: 1, name: 'L. Martínez', photo: 'https://media.api-sports.io/football/players/1.png' }] }]; return new Response(JSON.stringify({ errors: [], response })); };
   await sincronizza({ chiedi, pausa: 0, massimo: 200 }); assert.ok(n <= 90); assert.equal((await uno(`select logo from teams where id='inter'`)).logo, 'https://media.api-sports.io/football/teams/505.png'); await sincronizza({ chiedi: async () => new Response(JSON.stringify({ errors: { token: 'chiave errata' }, response: [] })), pausa: 0 }); delete process.env.APIFOOTBALL_KEY;
 });
+
+test('su Render il blocco dei tentativi vale per il singolo telefono, non per tutti', async () => {
+  process.env.RENDER = 'true';
+  try {
+    const prova = (ip, n) => fetch(B + '/accedi', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip, 'x-forwarded-for': `${ip}, 172.70.0.1` }, body: JSON.stringify({ email: `nessuno${ip}-${n}@prova.it`, password: 'sbagliata' }) }).then((r) => r.status);
+    const a = []; for (let i = 0; i < 11; i++) a.push(await prova('203.0.113.7', i));
+    assert.deepEqual([a[9], a[10]], [401, 429]); assert.equal(await prova('203.0.113.8', 0), 401);
+  } finally { delete process.env.RENDER; }
+});
